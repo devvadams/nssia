@@ -12,22 +12,55 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  final List<Map<String, String>> pages = [
+  final List<Map<String, dynamic>> pages = [
     {
-      'title': 'Welcome to Nasarawa State Social Investment Agency',
-      'content': 'The Agency whose clear and concise mission statement is to:\n\n• Tackle poverty in the State\n• Ensure equitable distribution of resources to vulnerable population\n• Improve socio-economic condition of the populace'
+      'title': 'Welcome to Nasarawa State\nSocial Investment Agency',
+      'content': 'Our mission is to:\n\n• Tackle poverty across the state\n• Ensure equitable resource distribution\n• Support vulnerable populations\n• Improve socio-economic conditions\n• Promote grassroots development',
+      'imagePath': null,
+      'hasImageOnly': false,
+      'hasWarningStyle': false,
+    },
+    {
+      'title': 'Government of Nasarawa State',
+      'content': '',
+      'imagePath': 'assets/images/nasarawa_government.png',
+      'hasImageOnly': true,
+      'hasWarningStyle': false,
+    },
+    {
+      'title': 'Social Investment Initiative',
+      'content': '',
+      'imagePath': 'assets/images/social_investment.png',
+      'hasImageOnly': true,
+      'hasWarningStyle': false,
+    },
+    {
+      'title': 'Director General',
+      'content': 'Nasarawa State Social Investment Agency',
+      'imagePath': 'assets/images/director_general.png',
+      'hasImageOnly': false,
+      'hasWarningStyle': false,
     },
     {
       'title': 'Registration Exercise',
-      'content': 'This exercise is to enumerate, register and verify aged persons from 75 years and above across the 13 Local Government areas of the State as assigned by the Governor.'
+      'content': 'This exercise aims to:\n\n• Enumerate citizens aged 75+\n• Register elderly population\n• Verify beneficiary details\n• Cover all 13 LGAs\n• Follow Governor\'s directives',
+      'imagePath': 'assets/images/aged_care.png',
+      'hasImageOnly': false,
+      'hasWarningStyle': false,
     },
     {
-      'title': 'Authorized Access Only',
-      'content': 'Only authorised Users will have access to the link for registration using the approved password as required therein.\n\nNote: Only click on your assigned Local Government as no name registered other than the local Government assigned will be considered please.'
+      'title': 'Secure Access Portal',
+      'content': '',
+      'imagePath': 'assets/images/security.png',
+      'hasImageOnly': true,
+      'hasWarningStyle': false,
     },
     {
-      'title': 'Login Required',
-      'content': 'Director General,\nNasarawa State Social Investment Agency\n\nPlease enter your password to continue.'
+      'title': 'Authorization Required',
+      'content': 'Important Security Notice:\n\n• Authorized users only\n• Use approved passwords\n• Access assigned LGAs only\n• Unauthorized access prohibited\n• Compliance mandatory',
+      'imagePath': null,
+      'hasImageOnly': false,
+      'hasWarningStyle': true,
     },
   ];
 
@@ -39,7 +72,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       );
     } else {
       _pageController.nextPage(
-        duration: Duration(milliseconds: 400), 
+        duration: Duration(milliseconds: 500), 
         curve: Curves.easeInOut
       );
     }
@@ -54,73 +87,94 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       backgroundColor: Color(AppColors.backgroundColor),
       appBar: AppBar(
         backgroundColor: Color(AppColors.primaryGreen),
-        foregroundColor:Color(AppColors.textWhite),
+        foregroundColor: Color(AppColors.textWhite),
         elevation: 0,
         title: Text(
-          'NSSIA',
+          'NSSIA Registration',
           style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: screenWidth * 0.05,
+            fontWeight: FontWeight.w600,
+            fontSize: screenWidth * 0.045,
           ),
         ),
         centerTitle: true,
-      ),
-      body: Column(
-        children: [
-          // Progress Indicator at Top
-          Container(
-            height: 4,
-            margin: EdgeInsets.symmetric(horizontal: 24),
-            child: Row(
-              children: List.generate(
-                pages.length,
-                (index) => Expanded(
-                  child: Container(
-                    margin: EdgeInsets.symmetric(horizontal: 2),
-                    decoration: BoxDecoration(
-                      color: _currentPage >= index 
-                          ? Color(AppColors.primaryGreen) 
-                          : Colors.grey[300],
-                      borderRadius: BorderRadius.circular(2),
-                    ),
+        actions: [
+          if (_currentPage < pages.length - 1)
+            Padding(
+              padding: EdgeInsets.only(right: 16),
+              child: TextButton(
+                onPressed: () {
+                  Navigator.pushReplacement(
+                    context, 
+                    MaterialPageRoute(builder: (_) => LoginScreen())
+                  );
+                },
+                child: Text(
+                  'Skip',
+                  style: TextStyle(
+                    color: Color(AppColors.textWhite),
+                    fontWeight: FontWeight.w500,
+                    fontSize: screenWidth * 0.04,
                   ),
                 ),
               ),
             ),
-          ),
-          
-          SizedBox(height: 16),
-          
-          // Page Counter
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        ],
+      ),
+      body: Column(
+        children: [
+          // Progress Section
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            child: Column(
               children: [
-                Text(
-                  'Step ${_currentPage + 1} of ${pages.length}',
-                  style: TextStyle(
-                    fontSize: screenWidth * 0.04,
-                    color: Color(AppColors.textLight),
-                    fontWeight: FontWeight.w500,
+                // Progress Bar
+                Container(
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[200],
+                    borderRadius: BorderRadius.circular(3),
                   ),
-                ),
-                if (_currentPage < pages.length - 1)
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pushReplacement(
-                        context, 
-                        MaterialPageRoute(builder: (_) => LoginScreen())
-                      );
-                    },
-                    child: Text(
-                      'Skip',
-                      style: TextStyle(
-                        color: Color( AppColors.primaryGreen),
-                        fontWeight: FontWeight.w500,
+                  child: Row(
+                    children: List.generate(
+                      pages.length,
+                      (index) => Expanded(
+                        child: AnimatedContainer(
+                          duration: Duration(milliseconds: 300),
+                          decoration: BoxDecoration(
+                            color: _currentPage >= index 
+                                ? Color(AppColors.primaryGreen) 
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                        ),
                       ),
                     ),
                   ),
+                ),
+                SizedBox(height: 12),
+                
+                // Page Counter
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Step ${_currentPage + 1} of ${pages.length}',
+                      style: TextStyle(
+                        fontSize: screenWidth * 0.038,
+                        color: Color(AppColors.textLight),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      'Nasarawa State',
+                      style: TextStyle(
+                        fontSize: screenWidth * 0.035,
+                        color: Color(AppColors.primaryGreen),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -133,10 +187,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               onPageChanged: (page) => setState(() => _currentPage = page),
               itemBuilder: (context, index) {
                 return OnboardingPage(
-                  title: pages[index]['title']!,
-                  content: pages[index]['content']!,
+                  title: pages[index]['title'],
+                  content: pages[index]['content'],
+                  imagePath: pages[index]['imagePath'],
                   isLastPage: index == pages.length - 1,
                   onNext: _nextPage,
+                  hasImageOnly: pages[index]['hasImageOnly'],
+                  hasWarningStyle: pages[index]['hasWarningStyle'],
                 );
               },
             ),
