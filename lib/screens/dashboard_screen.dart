@@ -10,23 +10,22 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   String? _selectedLGA;
-  bool _showLogoutDialog = false;
 
   // LGA to URL mapping
   final Map<String, String> _lgaUrls = {
-    'Akwanga': 'https://docs.google.com/forms/d/e/AKWANGA_FORM_ID/viewform',
-    'Awe': 'https://docs.google.com/forms/d/e/AWE_FORM_ID/viewform',
-    'Doma': 'https://docs.google.com/forms/d/e/DOMA_FORM_ID/viewform',
-    'Karu': 'https://docs.google.com/forms/d/e/KARU_FORM_ID/viewform',
-    'Keana': 'https://docs.google.com/forms/d/e/KEANA_FORM_ID/viewform',
-    'Keffi': 'https://docs.google.com/forms/d/e/KEFFI_FORM_ID/viewform',
-    'Kokona': 'https://docs.google.com/forms/d/e/KOKONA_FORM_ID/viewform',
-    'Lafia': 'https://docs.google.com/forms/d/e/LAFIA_FORM_ID/viewform',
-    'Nasarawa': 'https://docs.google.com/forms/d/e/NASARAWA_FORM_ID/viewform',
-    'Nasarawa Egon': 'https://docs.google.com/forms/d/e/NASARAWA_EGON_FORM_ID/viewform',
-    'Obi': 'https://docs.google.com/forms/d/e/OBI_FORM_ID/viewform',
-    'Toto': 'https://docs.google.com/forms/d/e/TOTO_FORM_ID/viewform',
-    'Wamba': 'https://docs.google.com/forms/d/e/WAMBA_FORM_ID/viewform',
+    'Akwanga': 'https://forms.gle/LMZtFT2v7VejNnv26',
+    'Awe': 'https://forms.gle/THGH7Uq7YEKcYJBt9',
+    'Doma': 'https://forms.gle/uuJXKZAFv967n9fw5',
+    'Karu': 'https://forms.gle/TJrAL6Njw4HZeW7G6',
+    'Keana': 'https://forms.gle/ouwuFhXLdJooRSnA9',
+    'Keffi': 'https://forms.gle/S2Ym4ovZoDnjUC3aA',
+    'Kokona': 'https://forms.gle/539S5wszynLykvdY6',
+    'Lafia': 'https://docs.google.com/forms/d/e/1FAIpQLSc_-ploCDfKFO-F3Cd0z7D20GCl0yMrVsrjL2wEArGRwFjaMw/viewform',
+    'Nasarawa': 'https://docs.google.com/forms/d/e/1FAIpQLScqdw03fI3uLcudq_P4HNHTgFDgsE15UYzGQ6JcOalClXmiww/viewform',
+    'Nasarawa Egon': 'https://forms.gle/3gkTS5bpLRhR63vj7',
+    'Obi': 'https://forms.gle/GTgNt3gwUtCcap557',
+    'Toto': 'https://forms.gle/Aj8MoJYkEB6KoJa5A',
+    'Wamba': 'https://forms.gle/AL1WgNs6fT9mtjuV8',
   };
 
   final List<String> _lgas = [
@@ -38,50 +37,50 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
-    _showWelcomeDialog();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _showWelcomeDialog();
+    });
   }
 
   void _showWelcomeDialog() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (BuildContext context) {
-          return AlertDialog(
-            title: Text(
-              'Important Notice',
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text(
+            'Important Notice',
+            style: TextStyle(
+              color: Color(AppColors.primaryGreen),
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          content: SingleChildScrollView(
+            child: Text(
+              'Note: Only click on your assigned Local Government as no name registered other than the local Government assigned will be considered please.',
               style: TextStyle(
-                color: Color(AppColors.primaryGreen),
-                fontWeight: FontWeight.bold,
+                fontSize: 16,
+                height: 1.5,
               ),
             ),
-            content: SingleChildScrollView(
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
               child: Text(
-                'Note: Only click on your assigned Local Government as no name registered other than the local Government assigned will be considered please.',
+                'I UNDERSTAND',
                 style: TextStyle(
-                  fontSize: 16,
-                  height: 1.5,
+                  color: Color(AppColors.primaryGreen),
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-                child: Text(
-                  'I UNDERSTAND',
-                  style: TextStyle(
-                    color: Color(AppColors.primaryGreen),
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
-      );
-    });
+          ],
+        );
+      },
+    );
   }
 
   Future<bool> _onWillPop() async {
@@ -186,191 +185,210 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ],
         ),
         body: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.all(screenWidth * 0.05),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Welcome Section
-                Card(
-                  elevation: 2,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: constraints.maxHeight,
                   ),
                   child: Padding(
-                    padding: EdgeInsets.all(screenWidth * 0.04),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.account_circle,
-                          size: screenWidth * 0.1,
-                          color: Color(AppColors.primaryGreen),
-                        ),
-                        SizedBox(width: screenWidth * 0.04),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Welcome Back!',
-                                style: TextStyle(
-                                  fontSize: screenWidth * 0.05,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(AppColors.textDark),
-                                ),
-                              ),
-                              SizedBox(height: 4),
-                              Text(
-                                'Ready to start data collection',
-                                style: TextStyle(
-                                  fontSize: screenWidth * 0.035,
-                                  color: Color(AppColors.textLight),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                SizedBox(height: screenHeight * 0.03),
-
-                // LGA Selection Section
-                Text(
-                  'Select Your Assigned LGA',
-                  style: TextStyle(
-                    fontSize: screenWidth * 0.05,
-                    fontWeight: FontWeight.w600,
-                    color: Color(AppColors.textDark),
-                  ),
-                ),
-                SizedBox(height: screenHeight * 0.01),
-                Text(
-                  'Choose only the LGA assigned to you',
-                  style: TextStyle(
-                    fontSize: screenWidth * 0.035,
-                    color: Color(AppColors.textLight),
-                  ),
-                ),
-                SizedBox(height: screenHeight * 0.03),
-
-                // LGA Dropdown
-                Card(
-                  elevation: 2,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.all(screenWidth * 0.04),
+                    padding: EdgeInsets.all(screenWidth * 0.05),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        DropdownButtonFormField<String>(
-                          value: _selectedLGA,
-                          items: _lgas.map((lga) => DropdownMenuItem(
-                            value: lga,
-                            child: Text(
-                              lga,
-                              style: TextStyle(
-                                fontSize: screenWidth * 0.04,
-                                color: Color(AppColors.textDark),
-                              ),
-                            ),
-                          )).toList(),
-                          onChanged: (value) => setState(() => _selectedLGA = value),
-                          decoration: InputDecoration(
-                            labelText: 'Local Government Area',
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide: BorderSide(color: Color(AppColors.primaryGreen)),
-                            ),
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: screenWidth * 0.04,
-                              vertical: screenHeight * 0.02,
+                        // Welcome Section
+                        Card(
+                          elevation: 2,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Padding(
+                            padding: EdgeInsets.all(screenWidth * 0.04),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.account_circle,
+                                  size: screenWidth * 0.1,
+                                  color: Color(AppColors.primaryGreen),
+                                ),
+                                SizedBox(width: screenWidth * 0.04),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Welcome Back!',
+                                        style: TextStyle(
+                                          fontSize: screenWidth * 0.05,
+                                          fontWeight: FontWeight.bold,
+                                          color: Color(AppColors.textDark),
+                                        ),
+                                      ),
+                                      SizedBox(height: 4),
+                                      Text(
+                                        'Ready to start data collection',
+                                        style: TextStyle(
+                                          fontSize: screenWidth * 0.035,
+                                          color: Color(AppColors.textLight),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          icon: Icon(Icons.arrow_drop_down, color: Color(AppColors.primaryGreen)),
                         ),
                         SizedBox(height: screenHeight * 0.03),
 
-                        // Start Registration Button
-                        SizedBox(
-                          width: double.infinity,
-                          height: screenHeight * 0.065,
-                          child: ElevatedButton(
-                            onPressed: _selectedLGA == null ? null : () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => DataEntryScreen(
-                                    selectedLGA: _selectedLGA!,
-                                    formUrl: _lgaUrls[_selectedLGA]!,
+                        // LGA Selection Section
+                        Text(
+                          'Select Your Assigned LGA',
+                          style: TextStyle(
+                            fontSize: screenWidth * 0.05,
+                            fontWeight: FontWeight.w600,
+                            color: Color(AppColors.textDark),
+                          ),
+                        ),
+                        SizedBox(height: screenHeight * 0.01),
+                        Text(
+                          'Choose only the LGA assigned to you',
+                          style: TextStyle(
+                            fontSize: screenWidth * 0.035,
+                            color: Color(AppColors.textLight),
+                          ),
+                        ),
+                        SizedBox(height: screenHeight * 0.03),
+
+                        // LGA Dropdown Card
+                        Card(
+                          elevation: 2,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Padding(
+                            padding: EdgeInsets.all(screenWidth * 0.04),
+                            child: Column(
+                              children: [
+                                DropdownButtonFormField<String>(
+                                  value: _selectedLGA,
+                                  items: _lgas.map((lga) => DropdownMenuItem(
+                                    value: lga,
+                                    child: Text(
+                                      lga,
+                                      style: TextStyle(
+                                        fontSize: screenWidth * 0.04,
+                                        color: Color(AppColors.textDark),
+                                      ),
+                                    ),
+                                  )).toList(),
+                                  onChanged: (value) => setState(() => _selectedLGA = value),
+                                  decoration: InputDecoration(
+                                    labelText: 'Local Government Area',
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: BorderSide(color: Color(AppColors.primaryGreen)),
+                                    ),
+                                    contentPadding: EdgeInsets.symmetric(
+                                      horizontal: screenWidth * 0.04,
+                                      vertical: screenHeight * 0.02,
+                                    ),
+                                  ),
+                                  icon: Icon(Icons.arrow_drop_down, color: Color(AppColors.primaryGreen)),
+                                ),
+                                SizedBox(height: screenHeight * 0.03),
+
+                                // Start Registration Button
+                                SizedBox(
+                                  width: double.infinity,
+                                  height: screenHeight * 0.065,
+                                  child: ElevatedButton(
+                                    onPressed: _selectedLGA == null ? null : () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => DataEntryScreen(
+                                            selectedLGA: _selectedLGA!,
+                                            formUrl: _lgaUrls[_selectedLGA]!,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: _selectedLGA == null 
+                                          ? Colors.grey 
+                                          : Color(AppColors.primaryGreen),
+                                      foregroundColor: Color(AppColors.textWhite),
+                                      elevation: 4,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      'START REGISTRATION',
+                                      style: TextStyle(
+                                        fontSize: screenWidth * 0.04,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              );
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: _selectedLGA == null 
-                                  ? Colors.grey 
-                                  : Color(AppColors.primaryGreen),
-                              foregroundColor: Color(AppColors.textWhite),
-                              elevation: 4,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
+                              ],
                             ),
-                            child: Text(
-                              'START REGISTRATION',
-                              style: TextStyle(
-                                fontSize: screenWidth * 0.04,
-                                fontWeight: FontWeight.w600,
+                          ),
+                        ),
+
+                        // Flexible spacer that adapts to content
+                        SizedBox(height: screenHeight * 0.04),
+
+                        // Important Notice Card - Always at bottom
+                        Container(
+                          width: double.infinity,
+                          margin: EdgeInsets.only(top: screenHeight * 0.02),
+                          child: Card(
+                            elevation: 2,
+                            color: Color(0xFFFFF8E1),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Padding(
+                              padding: EdgeInsets.all(screenWidth * 0.04),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.warning_amber_rounded,
+                                    color: Colors.orange[800],
+                                    size: screenWidth * 0.06,
+                                  ),
+                                  SizedBox(width: screenWidth * 0.03),
+                                  Expanded(
+                                    child: Text(
+                                      'Only access your assigned LGA. Unauthorized access is prohibited.',
+                                      style: TextStyle(
+                                        fontSize: screenWidth * 0.033,
+                                        color: Colors.orange[800],
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
                         ),
+
+                        // Bottom padding for better spacing
+                        SizedBox(height: screenHeight * 0.02),
                       ],
                     ),
                   ),
                 ),
-
-                Spacer(),
-
-                // Important Notice
-                Card(
-                  elevation: 2,
-                  color: Color(0xFFFFF8E1),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.all(screenWidth * 0.04),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.warning_amber_rounded,
-                          color: Colors.orange[800],
-                          size: screenWidth * 0.06,
-                        ),
-                        SizedBox(width: screenWidth * 0.03),
-                        Expanded(
-                          child: Text(
-                            'Only access your assigned LGA. Unauthorized access is prohibited.',
-                            style: TextStyle(
-                              fontSize: screenWidth * 0.033,
-                              color: Colors.orange[800],
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              );
+            },
           ),
         ),
       ),

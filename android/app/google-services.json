@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "98445285404",
+    "project_id": "nssia-a904b",
+    "storage_bucket": "nssia-a904b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:98445285404:android:b926aafb4b7eebb1ad67d9",
+        "android_client_info": {
+          "package_name": "com.example.nssia"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBsCH3trKWa2szSQyj5O6EgcrkTUXGTe30"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

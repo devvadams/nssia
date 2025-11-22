@@ -112,19 +112,64 @@ class OnboardingPage extends StatelessWidget {
                             children: [
                               if (imagePath != null) ...[
                                 // Image Container
-                                Container(
-                                  height: screenHeight * 0.3,
-                                  width: screenWidth * 0.8,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(16),
-                                    color: Color(AppColors.transparentGreen),
-                                    image: DecorationImage(
-                                      image: AssetImage(imagePath!),
-                                      fit: BoxFit.contain,
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(height: screenHeight * 0.03),
+                              // Image Container with Aspect Ratio - Perfect for all screens
+  Container(
+    width: double.infinity,
+    height: screenHeight * 0.3, // Fixed height but with aspect ratio
+    margin: EdgeInsets.symmetric(
+      horizontal: screenWidth * 0.02,
+      vertical: screenHeight * 0.01,
+    ),
+    child: AspectRatio(
+      aspectRatio: 4 / 3, // Change this to match your image proportions
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          color: Color(AppColors.transparentGreen),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black12,
+              blurRadius: 8,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: Image.asset(
+            imagePath!,
+            fit: BoxFit.cover, // No cropping, shows full image
+            errorBuilder: (context, error, stackTrace) {
+              return Container(
+                color: Color(AppColors.lightGreen),
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.image_not_supported,
+                        size: screenWidth * 0.15,
+                        color: Color(AppColors.textWhite),
+                      ),
+                      SizedBox(height: 10),
+                      Text(
+                        'Image not found',
+                        style: TextStyle(
+                          color: Color(AppColors.textWhite),
+                          fontSize: screenWidth * 0.04,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    ),
+  ),
+  SizedBox(height: screenHeight * 0.02),
                               ],
 
                               if (!hasImageOnly) ...[

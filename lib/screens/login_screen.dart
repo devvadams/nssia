@@ -1,5 +1,7 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../constants/colors.dart';
+import '../services/auth_service.dart';
 import 'dashboard_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -11,27 +13,89 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final AuthService _authService = AuthService();
+  
   bool _isLoading = false;
   bool _obscurePassword = true;
+  String _errorMessage = '';
 
   void _login() async {
     if (_formKey.currentState!.validate()) {
       setState(() {
         _isLoading = true;
+        _errorMessage = '';
       });
 
-      // Simulate API call
-      await Future.delayed(Duration(seconds: 2));
+      try {
+        // Firebase authentication
+        User? user = await _authService.signInWithEmailAndPassword(
+          _emailController.text.trim(),
+          _passwordController.text.trim(),
+        );
 
-      setState(() {
-        _isLoading = false;
-      });
-
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => DashboardScreen()),
-      );
+        if (user != null) {
+          // Successfully logged in
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => DashboardScreen()),
+          );
+        }
+      } catch (e) {
+        setState(() {
+          _errorMessage = e.toString();
+          _isLoading = false;
+        });
+      }
     }
+  }
+
+  void _showForgotPasswordDialog() {
+    final screenWidth = MediaQuery.of(context).size.width;
+    
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          'Forgot Password',
+          style: TextStyle(
+            color: Color(AppColors.primaryGreen),
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.info_outline,
+              size: 48,
+              color: Color(AppColors.primaryGreen),
+            ),
+            SizedBox(height: 16),
+            Text(
+              'Please contact your system administrator to reset your password.',
+              style: TextStyle(fontSize: screenWidth * 0.04),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(
+              'OK',
+              style: TextStyle(color: Color(AppColors.primaryGreen)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
   }
 
   @override
@@ -96,6 +160,42 @@ class _LoginScreenState extends State<LoginScreen> {
                           textAlign: TextAlign.center,
                         ),
                         SizedBox(height: screenHeight * 0.05),
+
+                        // Error Message
+                        if (_errorMessage.isNotEmpty)
+                          Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.all(16),
+                            margin: EdgeInsets.only(bottom: 16),
+                            decoration: BoxDecoration(
+                              color: Colors.red[50],
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Colors.red[200]!),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(Icons.error_outline, color: Colors.red),
+                                SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    _errorMessage,
+                                    style: TextStyle(
+                                      color: Colors.red[800],
+                                      fontSize: screenWidth * 0.035,
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: Icon(Icons.close, size: 20),
+                                  onPressed: () {
+                                    setState(() {
+                                      _errorMessage = '';
+                                    });
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
 
                         // Login Form
                         Card(
@@ -235,9 +335,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                                   // Forgot Password
                                   TextButton(
-                                    onPressed: () {
-                                      // Add forgot password functionality
-                                    },
+                                    onPressed: _showForgotPasswordDialog,
                                     child: Text(
                                       'Forgot Password?',
                                       style: TextStyle(
@@ -252,7 +350,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
 
-                        // Flexible spacer instead of Spacer()
+                        // Flexible spacer
                         Expanded(
                           child: SizedBox.shrink(),
                         ),
@@ -265,7 +363,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               Divider(),
                               SizedBox(height: screenHeight * 0.01),
                               Text(
-                                'Nasarawa State Government © 2024',
+                                'Nasarawa State Government © 2025',
                                 style: TextStyle(
                                   fontSize: screenWidth * 0.035,
                                   color: Color(AppColors.textLight),
