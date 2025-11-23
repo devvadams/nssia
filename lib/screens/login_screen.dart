@@ -1,7 +1,6 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../constants/colors.dart';
-import '../services/auth_service.dart';
 import 'dashboard_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -13,7 +12,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final AuthService _authService = AuthService();
+  final FirebaseAuth _auth = FirebaseAuth.instance;
   
   bool _isLoading = false;
   bool _obscurePassword = true;
@@ -28,21 +27,52 @@ class _LoginScreenState extends State<LoginScreen> {
 
       try {
         // Firebase authentication
-        User? user = await _authService.signInWithEmailAndPassword(
-          _emailController.text.trim(),
-          _passwordController.text.trim(),
+        UserCredential userCredential = await _auth.signInWithEmailAndPassword(
+          email: _emailController.text.trim(),
+          password: _passwordController.text.trim(),
         );
 
-        if (user != null) {
+        if (userCredential.user != null) {
           // Successfully logged in
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(builder: (_) => DashboardScreen()),
           );
         }
+      } on FirebaseAuthException catch (e) {
+        String errorMessage;
+        switch (e.code) {
+          case 'invalid-email':
+            errorMessage = 'The email address is not valid. Please check your email format.';
+            break;
+          case 'user-disabled':
+            errorMessage = 'This user account has been disabled. Please contact administrator.';
+            break;
+          case 'user-not-found':
+            errorMessage = 'No account found with this email address. Please check your email.';
+            break;
+          case 'wrong-password':
+            errorMessage = 'Incorrect password. Please check your password and try again.';
+            break;
+          case 'invalid-credential':
+            errorMessage = 'Invalid login credentials. Please check your email and password.';
+            break;
+          case 'network-request-failed':
+            errorMessage = 'Network error. Please check your internet connection and try again.';
+            break;
+          case 'too-many-requests':
+            errorMessage = 'Too many failed login attempts. Please try again later.';
+            break;
+          default:
+            errorMessage = 'Login failed: ${e.message ?? "Unknown error occurred"}';
+        }
+        setState(() {
+          _errorMessage = errorMessage;
+          _isLoading = false;
+        });
       } catch (e) {
         setState(() {
-          _errorMessage = e.toString();
+          _errorMessage = 'An unexpected error occurred. Please try again. Error: $e';
           _isLoading = false;
         });
       }
@@ -89,6 +119,15 @@ class _LoginScreenState extends State<LoginScreen> {
         ],
       ),
     );
+  }
+
+  // Clear error when user starts typing
+  void _clearError() {
+    if (_errorMessage.isNotEmpty) {
+      setState(() {
+        _errorMessage = '';
+      });
+    }
   }
 
   @override
@@ -161,7 +200,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         SizedBox(height: screenHeight * 0.05),
 
-                        // Error Message
+                        // Error Message - More visible and clearable
                         if (_errorMessage.isNotEmpty)
                           Container(
                             width: double.infinity,
@@ -170,23 +209,37 @@ class _LoginScreenState extends State<LoginScreen> {
                             decoration: BoxDecoration(
                               color: Colors.red[50],
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.red[200]!),
+                              border: Border.all(color: Colors.red[300]!),
                             ),
                             child: Row(
                               children: [
-                                Icon(Icons.error_outline, color: Colors.red),
+                                Icon(Icons.error_outline, color: Colors.red[700]),
                                 SizedBox(width: 12),
                                 Expanded(
-                                  child: Text(
-                                    _errorMessage,
-                                    style: TextStyle(
-                                      color: Colors.red[800],
-                                      fontSize: screenWidth * 0.035,
-                                    ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Login Failed',
+                                        style: TextStyle(
+                                          color: Colors.red[800],
+                                          fontSize: screenWidth * 0.04,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      SizedBox(height: 4),
+                                      Text(
+                                        _errorMessage,
+                                        style: TextStyle(
+                                          color: Colors.red[700],
+                                          fontSize: screenWidth * 0.035,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                                 IconButton(
-                                  icon: Icon(Icons.close, size: 20),
+                                  icon: Icon(Icons.close, size: 20, color: Colors.red[700]),
                                   onPressed: () {
                                     setState(() {
                                       _errorMessage = '';
@@ -222,6 +275,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   // Email Field
                                   TextFormField(
                                     controller: _emailController,
+                                    onChanged: (_) => _clearError(),
                                     decoration: InputDecoration(
                                       labelText: 'Email Address',
                                       prefixIcon: Icon(Icons.email_outlined,
@@ -256,6 +310,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   // Password Field
                                   TextFormField(
                                     controller: _passwordController,
+                                    onChanged: (_) => _clearError(),
                                     obscureText: _obscurePassword,
                                     decoration: InputDecoration(
                                       labelText: 'Password',
