@@ -55,6 +55,7 @@ dev_dependencies:
 flutter_native_splash:
   color: "#ffffff"
   image: assets/images/social_investment_launcher.png
+  background_image: assets/images/bg.png
   android: true
 flutter_icons:
   android: true
