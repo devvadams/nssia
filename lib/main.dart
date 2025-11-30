@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter_windowmanager/flutter_windowmanager.dart';
 import 'screens/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Prevent screenshot and screen recording
+  await FlutterWindowManager.addFlags(FlutterWindowManager.FLAG_SECURE);
+
   await Firebase.initializeApp();
   runApp(MyApp());
 }
